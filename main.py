@@ -1,14 +1,18 @@
-from bank.ledger import BankLedger
+from ledger import BankLedger
+from cli import BankCLI
 
-ledger = BankLedger()
 
-account1 = ledger.create_account("Anu")
-account2 = ledger.create_account("Rahul")
-account3 = ledger.create_account("Priya")
+def main():
 
-ledger.deposit(account1.id, 3000)
-ledger.withdraw(account1.id, 2000)
+    # Create bank ledger
+    ledger = BankLedger()
 
-print("Account:", account1.id)
-print("Customer:", account1.customer_name)
-print("Balance:", ledger.check_balance(account1.id))
+    # Create console application
+    application = BankCLI(ledger)
+
+    # Start application
+    application.run()
+
+
+if __name__ == "__main__":
+    main()

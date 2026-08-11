@@ -1,5 +1,5 @@
-from .models import Account
-from .exceptions import (
+from models import Account
+from exceptions import (
     AccountNotFoundError,
     InsufficientFundsError
 )
@@ -8,21 +8,26 @@ from .exceptions import (
 class BankLedger:
 
     def __init__(self):
-        self.accounts: dict[int, Account] = {}
+        self.accounts = {}
 
-    def create_account(self, customer_name: str) -> Account:
+    # Create a new account
+    def create_account(self, customer_name):
+
         account_id = max(self.accounts.keys(), default=0) + 1
 
         account = Account(
             id=account_id,
-            customer_name=customer_name
+            customer_name=customer_name,
+            balance=0.0
         )
 
         self.accounts[account_id] = account
 
         return account
 
-    def get_account(self, account_id: int) -> Account:
+    # Find an account
+    def get_account(self, account_id):
+
         if account_id not in self.accounts:
             raise AccountNotFoundError(
                 f"Account {account_id} not found."
@@ -30,18 +35,23 @@ class BankLedger:
 
         return self.accounts[account_id]
 
-    def deposit(self, account_id: int, amount: float):
+    # Deposit money
+    def deposit(self, account_id, amount):
+
         if amount <= 0:
             raise ValueError(
                 "Deposit amount must be greater than zero."
             )
 
         account = self.get_account(account_id)
+
         account.balance += amount
 
         return account.balance
 
-    def withdraw(self, account_id: int, amount: float):
+    # Withdraw money
+    def withdraw(self, account_id, amount):
+
         if amount <= 0:
             raise ValueError(
                 "Withdrawal amount must be greater than zero."
@@ -58,12 +68,15 @@ class BankLedger:
 
         return account.balance
 
-    def check_balance(self, account_id: int):
+    # Check balance
+    def check_balance(self, account_id):
+
         account = self.get_account(account_id)
 
         return account.balance
 
-    def close_account(self, account_id: int):
+    # Close account
+    def close_account(self, account_id):
 
         account = self.get_account(account_id)
 
