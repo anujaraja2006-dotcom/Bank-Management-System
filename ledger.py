@@ -146,77 +146,65 @@ def transfer(self, from_id, to_id, amount):
 # --------------------------------
 # Reverse Last Transaction - Week 2
 # --------------------------------
+    def reverse_last_transaction(self, account_id):
 
-def reverse_last_transaction(self, account_id):
+        account = self.get_account(account_id)
 
-    account = self.get_account(account_id)
+        if not account.transactions:
+            raise ValueError("No transaction available to reverse.")
 
-    if not account.transactions:
-        raise ValueError(
-            "No transaction available to reverse."
-        )
+        transaction = account.transactions[-1]
 
-    last_transaction = account.transactions[-1]
+        # Reverse Deposit
+        if transaction.type == "Deposit":
 
-    # Reverse Deposit
-    if last_transaction.type == "Deposit":
+            if account.balance < transaction.amount:
+                raise ValueError("Cannot reverse deposit.")
+            account.balance -= transaction.amount
 
-        if account.balance < last_transaction.amount:
-            raise ValueError(
-                "Cannot reverse deposit."
+        # Reverse Withdraw
+        elif transaction.type == "Withdraw":
+
+            account.balance += transaction.amount
+
+        # Reverse Transfer Sent
+        elif transaction.type == "Transfer Sent":
+
+            target = self.get_account(
+                transaction.other_account
             )
 
-        account.balance -= last_transaction.amount
+            if target.balance < transaction.amount:
+                raise ValueError("Cannot reverse transfer.")
 
-    # Reverse Withdraw
-    elif last_transaction.type == "Withdraw":
+            account.balance += transaction.amount
+            target.balance -= transaction.amount
 
-        account.balance += last_transaction.amount
+            # Remove matching receiver transaction
+            if target.transactions:
+                target.transactions.pop()
 
-    # Reverse Transfer Sent
-    elif last_transaction.type == "Transfer Sent":
+        # Reverse Transfer Received
+        elif transaction.type == "Transfer Received":
+            source = self.get_account(transaction.other_account)
 
-        other_account = self.get_account(
-            last_transaction.other_account
-        )
+            if account.balance < transaction.amount:
+                raise ValueError("Cannot reverse transfer.")
 
-        if other_account.balance < last_transaction.amount:
-            raise ValueError(
-                "Cannot reverse transfer. "
-                "Receiver has insufficient balance."
-            )
+            account.balance -= transaction.amount
+            source.balance += transaction.amount
 
-        account.balance += last_transaction.amount
-        other_account.balance -= last_transaction.amount
+            # Remove matching sender transaction
+            if source.transactions:
+                source.transactions.pop()
 
-        # Remove matching received transaction
-        if other_account.transactions:
-            other_account.transactions.pop()
+        else:
+            raise ValueError("Unknown transaction type.")
 
-    # Reverse Transfer Received
-    elif last_transaction.type == "Transfer Received":
+        # Remove the transaction that was reversed
+        account.transactions.pop()
 
-        other_account = self.get_account(
-            last_transaction.other_account
-        )
-
-        if account.balance < last_transaction.amount:
-            raise ValueError(
-                "Cannot reverse transfer."
-            )
-
-        account.balance -= last_transaction.amount
-        other_account.balance += last_transaction.amount
-
-        # Remove matching sent transaction
-        if other_account.transactions:
-            other_account.transactions.pop()
-
-    # Remove reversed transaction
-    account.transactions.pop()
-
-    return True
-        
+        return account.balance
 
     # Check balance
     def check_balance(self, account_id):
@@ -236,3 +224,19 @@ def reverse_last_transaction(self, account_id):
             )
 
         del self.accounts[account_id]
+    
+    # Find customer
+    def find_customer_accounts(self, customer_name):
+
+        return self.customer_index.get(
+            customer_name,
+            []
+        )
+
+    # Get transactions 
+    def get_transactions(self, account_id):
+
+        account = self.get_account(account_id)
+
+        return account.transactions  
+     

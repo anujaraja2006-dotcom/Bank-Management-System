@@ -130,6 +130,85 @@ class BankCLI:
         print("Balance    :", account.balance)
 
     # --------------------------------
+    # Transfer
+    # --------------------------------
+
+    def transfer(self):
+
+        from_id = self.read_account_id()
+
+        to_id = self.read_account_id()
+
+        amount = self.read_amount()
+
+        self.ledger.transfer(
+            from_id,
+            to_id,
+            amount
+        )
+
+        print("\nTransfer successful!")
+
+    # --------------------------------
+    # Reverse Last Transaction
+    # --------------------------------
+
+    def reverse_transaction(self):
+
+        account_id = self.read_account_id()
+
+        balance = self.ledger.reverse_last_transaction(
+            account_id
+        )
+
+        print("\nLast transaction reversed successfully!")
+
+        print("New balance:", balance)
+
+    def find_customer_accounts(self):
+
+        customer_name = input("Enter customer name:").strip()
+        accounts = self.ledger.find_customer_accounts(
+            customer_name
+        )
+
+        if not accounts:
+
+            print("\nNo accounts found.")
+            return
+        print(f"\nAccounts belonging to {customer_name}:")
+
+        for account_id in accounts:
+            print("Account ID:",account_id)    
+
+    def show_transactions(self):
+
+        account_id = self.read_account_id()
+
+        transactions = self.ledger.get_transactions(
+            account_id
+        )
+
+        if not transactions:
+
+            print("\nNo transactions found.")
+            return
+
+        print("\nTransaction History")
+        print("----------------------------")
+
+        for transaction in transactions:
+
+            print("Type:",transaction.type)
+
+            print("Amount:",transaction.amount)
+
+            print("Other Account:",transaction.other_account)
+
+            print("----------------------------")        
+
+
+    # --------------------------------
     # Close Account
     # --------------------------------
 
