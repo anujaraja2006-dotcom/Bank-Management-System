@@ -1,28 +1,19 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from datetime import datetime
 
-
-# --------------------------------
-# Transaction Model - WEEK 2
-# --------------------------------
-
-@dataclass
-class Transaction:
-    type: str
-    amount: float
-    other_account: int = None
-
-
-# --------------------------------
-# Account Model
-# --------------------------------
 
 @dataclass
 class Account:
     id: int
     customer_name: str
-    balance: float
+    balance: float = 0.0
 
-    # NEW: Transaction history
-    transactions: list = field(
-        default_factory=list
-    )
+
+@dataclass
+class Transaction:
+    transaction_id: int
+    account_id: int
+    transaction_type: str
+    amount: float
+    timestamp: datetime
+    balance_after: float
